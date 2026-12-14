@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Five Prayers</title>
+  <meta name="description" content="Explore the five daily Islamic prayers by moving the sun and moon. Read a reflection or check today’s prayer times.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300,0..100&family=Hanken+Grotesk:wght@300;400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-prayer="asr" class="is-starting">
+
+  <main class="scene" id="scene">
+
+    <div class="horizon" aria-hidden="true"></div>
+
+    <!-- stars -->
+    <svg class="stars" id="stars" aria-hidden="true"></svg>
+
+    <!-- moon -->
+    <div class="orb moon" id="moon" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <mask id="crescent">
+            <rect width="100" height="100" fill="white"/>
+            <circle cx="66" cy="38" r="38" fill="black"/>
+          </mask>
+        </defs>
+        <circle cx="50" cy="50" r="42" fill="currentColor" mask="url(#crescent)"/>
+      </svg>
+    </div>
+
+    <!-- sun -->
+    <button class="orb sun" id="sun" type="button"
+            role="slider" aria-label="Time of day" aria-describedby="sky-help" aria-keyshortcuts="ArrowUp Enter"
+            aria-valuemin="1" aria-valuemax="5" aria-valuenow="3" aria-valuetext="Asr">
+    </button>
+
+    <!-- hills -->
+    <svg class="hills" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+      <path class="hill hill-back"  d="M0 170 C150 90 250 40 330 40 C520 40 700 230 880 240 C1060 250 1200 45 1370 32 C1410 29 1430 40 1440 46 L1440 420 L0 420 Z"/>
+      <path class="hill hill-mid"   d="M0 260 C170 195 310 180 420 184 C640 192 820 292 1000 292 C1150 292 1230 128 1370 120 C1405 118 1428 132 1440 146 L1440 420 L0 420 Z"/>
+      <path class="hill hill-front" d="M0 335 C300 270 600 288 900 336 C1100 368 1300 345 1440 290 L1440 420 L0 420 Z"/>
+      <!-- trees -->
+      <g class="trees" transform="translate(304 303)">
+        <path class="shadow" d="M0 0 Q-75 2 -90 16 Q-67 20 2 4 L32 3 Q-11 10 -20 15 Q8 13 37 4 Z"/>
+        <path d="M-3 2 V-11 Q-25 -10 0 -114 Q24 -10 3 -11 V2 Z M31 1 V-8 Q17 -8 34 -75 Q49 -8 36 -8 V1 Z"/>
+      </g>
+    </svg>
+
+    <header class="topbar">
+      <div class="place">
+        <p class="place-name" id="place-name">Toronto, Canada</p>
+        <div class="day" role="group" aria-labelledby="place-date">
+          <p class="place-date" id="place-date"></p>
+          <span class="day-steps">
+            <button class="day-step" id="previous-day" type="button" aria-label="Previous day">‹</button>
+            <button class="day-step" id="next-day" type="button" aria-label="Next day">›</button>
+          </span>
+        </div>
+        <button class="today" id="today-button" type="button" hidden>Today</button>
+        <p class="source" id="source" role="status">Fetching today’s times…</p>
+      </div>
+      <div class="menu">
+        <button id="times-button" type="button" aria-haspopup="dialog">Today’s times</button>
+        <button id="about-site" type="button" aria-haspopup="dialog">About</button>
+      </div>
+    </header>
+
+    <section class="title" aria-live="polite" aria-atomic="true">
+      <h1 class="prayer-name" id="prayer-name"></h1>
+      <p class="prayer-period" id="prayer-period"></p>
+    </section>
+
+    <div class="controls">
+      <p id="sky-help">Drag the sun right to go forward or left to go back. Drag up on the hills to reflect.</p>
+      <button id="learn" type="button" aria-haspopup="dialog">About this prayer</button>
+    </div>
+
+    <section id="reflection" class="reflection" aria-labelledby="reflection-title" tabindex="-1" hidden>
+      <div class="reflection-inner">
+        <h2 id="reflection-title"></h2>
+        <p class="morning-times" id="reflection-times" aria-live="polite" hidden></p>
+        <p id="reflection-text"></p>
+        <button class="return" id="reflection-close" type="button">Return to the day</button>
+        <p class="key-hint" aria-hidden="true">or press <kbd>↓</kbd></p>
+      </div>
+    </section>
+    <p id="announcement" class="visually-hidden" role="status"></p>
+  </main>
+
+  <dialog id="intro" aria-labelledby="intro-title">
+    <div class="intro-inner">
+      <h2 id="intro-title">Five Prayers</h2>
+      <p class="question">What if you measured your day in prayers?</p>
+      <p id="intro-hint">Drag the sun right to go forward or left to go back.</p>
+      <button class="return" id="intro-close" type="button" autofocus>Begin</button>
+      <p class="key-hint" aria-hidden="true">or press <kbd>Space</kbd></p>
+      <p id="intro-place"></p>
+    </div>
+  </dialog>
+
+  <dialog id="site-info" aria-labelledby="site-title">
+    <div class="panel" tabindex="-1" autofocus>
+      <h2 id="site-title">Five Prayers</h2>
+      <p>Muslims pray five times a day. <span id="site-fajr">Fajr lasts from dawn until sunrise.</span>
+        Dhuhr begins just after midday, Asr in the afternoon, Maghrib just after sunset and Isha at nightfall.
+        The exact times depend on the sun’s position, so they vary by season and location.</p>
+      <p>Drag the sun or moon right to go forward or left to go back. Dragging the moon right past Isha
+        carries on into the next day. The arrows beside the date step through the days. Drag up anywhere on the hills to read a reflection.</p>
+      <p>With a keyboard, press → to go forward and ← to go back, through the day and into the next or previous one.
+        Press ↑ to read a reflection and ↓ to return to the day.</p>
+      <p>Prayer times come from the <a href="https://aladhan.com/prayer-times-api" target="_blank" rel="noopener">AlAdhan API</a>.
+        With your permission, your browser saves your approximate location and shares it with
+        AlAdhan for local prayer times and <a href="https://www.bigdatacloud.com/free-api/free-reverse-geocode-to-city-api" target="_blank" rel="noopener">BigDataCloud</a> for your city name.</p>
+      <p><a href="https://fonts.google.com/specimen/Fraunces" target="_blank" rel="noopener">Fraunces</a>
+        and <a href="https://fonts.google.com/specimen/Hanken+Grotesk" target="_blank" rel="noopener">Hanken Grotesk</a> are from Google Fonts.</p>
+      <button class="return" type="button">Back</button>
+      <p class="key-hint" aria-hidden="true">or press <kbd>↓</kbd></p>
+    </div>
+  </dialog>
+
+  <dialog id="times" aria-labelledby="times-title">
+    <div class="panel" tabindex="-1" autofocus>
+      <h2 id="times-title">Today’s times</h2>
+      <p id="times-place"></p>
+      <p id="times-source" hidden>These prayer times are sourced from the <a href="https://aladhan.com/prayer-times-api" target="_blank" rel="noopener">AlAdhan API</a>.</p>
+      <p id="times-status" role="status"></p>
+      <ol id="prayer-list"></ol>
+      <button class="return" type="button">Back</button>
+      <p class="key-hint" aria-hidden="true">or press <kbd>↓</kbd></p>
+    </div>
+  </dialog>
+
+  <dialog id="about" aria-labelledby="about-name">
+    <div class="panel" tabindex="-1" autofocus>
+      <p class="about-arabic" id="about-arabic" lang="ar" dir="rtl"></p>
+      <h2 id="about-name"></h2>
+      <p id="about-meaning"></p>
+      <p class="about-meta"><span id="about-when"></span> · <span id="about-units"></span></p>
+      <p id="about-text"></p>
+      <p class="morning-times" id="about-times" aria-live="polite" hidden></p>
+      <details class="about-sources">
+        <summary>Sources</summary>
+        <ul id="about-sources"></ul>
+      </details>
+      <button class="return" type="button">Back</button>
+      <p class="key-hint" aria-hidden="true">or press <kbd>↓</kbd></p>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
